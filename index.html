@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kỳ Vương - Cờ Tướng</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: #2a1408; color: #f3dfb4; font-family: system-ui, sans-serif; text-align: center; }
+  .box { padding: 24px; max-width: 420px; }
+  h1 { color: #e8b84a; font-size: 28px; margin: 0 0 12px; }
+  a { color: #e8b84a; }
+  button { margin-top: 14px; padding: 10px 22px; border: 0; border-radius: 8px; background: #b8352a; color: #fff; font-size: 16px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Kỳ Vương</h1>
+  <p id="msg">Đang tìm máy chủ...</p>
+  <button id="retry" hidden onclick="go()">Thử lại</button>
+</div>
+<script>
+/* Trang này nằm trên GitHub Pages (địa chỉ cố định). Máy chủ thật chạy qua Cloudflare Tunnel nên địa chỉ đổi
+   mỗi lần bật lại; script trên máy chủ ghi địa chỉ mới vào server.json cạnh trang này -> đọc rồi chuyển sang. */
+function go() {
+  var msg = document.getElementById('msg'), retry = document.getElementById('retry');
+  msg.textContent = 'Đang tìm máy chủ...'; retry.hidden = true;
+  fetch('server.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (d) {
+      var base = String((d && d.api_base) || '').replace(/\/+$/, '');
+      if (!/^https:\/\/[a-z0-9.-]+(:\d{1,5})?$/i.test(base)) throw 0;
+      msg.textContent = 'Đang vào game...';
+      location.replace(base + '/' + location.search + location.hash);
+    })
+    .catch(function () {
+      msg.textContent = 'Máy chủ đang tạm nghỉ. Vui lòng thử lại sau ít phút.';
+      retry.hidden = false;
+    });
+}
+go();
+</script>
+</body>
+</html>
